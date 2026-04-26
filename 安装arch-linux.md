@@ -82,7 +82,15 @@
 2. `reboot`
 <img width="1022" height="768" alt="20260426_111531" src="https://github.com/user-attachments/assets/7f0a15d2-af7d-4f03-a972-16bd89b4ab47" />
 
-### 8. 结语
+### 8. 自动化脚本
+[查看完整脚本](../blob/main/auto-script/install-arch-linux.sh)
+使用:
+```bash
+curl -fsSL https://raw.githubusercontent.com/tiandic/my-archlinux/main/auto-script/install-arch-linux.sh -o install-arch-linux.sh
+./install-arch-linux.sh /dev/sda  # 按照提示交互式输入密码等信息
+```
+
+### 9. 结语
 虽然现在看上去什么都没有,但我们已经做了相当多的事情
 
 从分区,到安装系统,再到配置系统
