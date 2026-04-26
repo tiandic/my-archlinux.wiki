@@ -84,6 +84,7 @@
 
 ### 8. 自动化脚本
 [查看完整脚本](../blob/main/auto-script/install-arch-linux.sh)
+
 使用:
 ```bash
 curl -fsSL https://raw.githubusercontent.com/tiandic/my-archlinux/main/auto-script/install-arch-linux.sh -o install-arch-linux.sh
