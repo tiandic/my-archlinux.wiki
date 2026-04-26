@@ -88,6 +88,7 @@
 使用:
 ```bash
 curl -fsSL https://raw.githubusercontent.com/tiandic/my-archlinux/main/auto-script/install-arch-linux.sh -o install-arch-linux.sh
+chmod +x install-arch-linux.sh
 ./install-arch-linux.sh /dev/sda  # 按照提示交互式输入密码等信息
 ```
 
