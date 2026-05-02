@@ -54,24 +54,32 @@
 2. 按照提示输入`YES`与密码
 3. `cryptsetup open /dev/sda3 cryptroot`
 
-### 3. 格式化分区
-这里将`EFI`分区格式化为`FAT32`,`boot`与`/`分区格式化为`ext4`
+### 3. 格式化分区并创建子卷
+这里将`EFI`分区格式化为`FAT32`,`boot`格式化为`ext4`,`/`分区格式化为`btrfs`(基于*arch linux*的滚动更新的特性,选择`btrfs`)
 1. `mkfs.fat -F32 /dev/sda1`
 2. `mkfs.ext4 /dev/sda2`
-3. `mkfs.ext4 /dev/mapper/cryptroot`
+3. `mkfs.btrfs /dev/mapper/cryptroot`
+4. `mount /dev/mapper/cryptroot /mnt` (必须先挂载,才能创建子卷)
+5. `btrfs subvolume create /mnt/@{,home,var,tmp,snapshots}`
+6. `umount /mnt`
 
 ### 4. 挂载分区
 首先挂载`/`分区,然后挂载`boot`分区,最后挂载`EFI`分区,注意顺序不能乱!不然安装完成后可能无法正常进入系统!
-1. `mount /dev/mapper/cryptroot /mnt`
-2. `mount --mkdir /dev/sda2 /mnt/boot`
-3. `mount --mkdir /dev/sda1 /mnt/boot/efi`
+1. `mount -o subvol=@,compress=zstd,noatime,space_cache=v2,discard=async /dev/mapper/cryptroot /mnt`
+2. `mkdir -p /mnt/{home,var,snapshots,tmp,boot/efi}`
+3. `mount /dev/sda2 /mnt/boot`
+4. `mount /dev/sda1 /mnt/boot/efi`
+5. `mount -o subvol=@home,compress=zstd,space_cache=v2,discard=async /dev/mapper/cryptroot /mnt/home`
+6. `mount -o subvol=@var,compress=zstd,noatime,space_cache=v2,discard=async /dev/mapper/cryptroot /mnt/var`
+7. `mount -o subvol=@snapshots,noatime,space_cache=v2 /dev/mapper/cryptroot /mnt/snapshots`
+8. `mount -o subvol=@tmp,noatime,space_cache=v2 /dev/mapper/cryptroot /mnt/tmp`
 
 ### 5. 安装系统
-1. `pacstrap -K /mnt base linux linux-firmware networkmanager vim tmux grub efibootmgr`
+1. `pacstrap -K /mnt base linux linux-firmware networkmanager vim tmux grub efibootmgr btrfs-progs`
 
 ### 6. 配置系统启动与本地化设置
 这里做了5件事,*定义如何挂载硬盘分区*,*设置本地时间*,*自启动NetworkManager*,*安装grub*,*配置启动时解密LUKS*
-1. `genfstab -U /mnt > /mnt/etc/fstab` (生成 [fstab](https://wiki.archlinuxcn.org/wiki/Fstab) 文件)
+1. `genfstab -U /mnt >> /mnt/etc/fstab` (生成 [fstab](https://wiki.archlinuxcn.org/wiki/Fstab) 文件)
 2. `arch-chroot /mnt` (注意不是`chroot`而是`arch-chroot`)
 3. `ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime` (设置时间为上海时间)
 4. `hwclock --systohc`
